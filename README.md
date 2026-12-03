@@ -1,0 +1,33 @@
+# yamaneko-eo-lab
+
+YouTube チャンネル「ヤマネコ地球観測ラボ」（@yamaneko-satellite）の解析コードです。
+衛星データで、歴史と時事を紐解く ― 動画で使った解析を、だれでも再現できるように置いています。
+
+運営：GLODAL, Inc.
+
+## 各回
+
+| 回 | 動画 | コード |
+|---|---|---|
+| ep01 | 9割が消えた湖アラル海｜ランドサットで47年の変化を測ってみた | `ep01_aral/` |
+| ep02 | アラル海のその後 | `ep02_aral_after/` |
+
+### ep01_aral
+- `composite.py`：Landsat の夏（6〜9月）の画像を、雲量 10% 未満のシーンで重ね、画素ごとの中央値を取る（500 m、EPSG:32640）。年ごとに `data/aral_<年>.tif` を作る。
+- `analyze.py`：NDWI =（緑 − 近赤外）/（緑 + 近赤外）> 0 を水とし、全体・北・南の面積を出す（`data/areas.csv`）。
+- `area_sensitivity.py`：しきい値（−0.1・0・0.1）による面積の違いと、北の主な湖（一番大きくつながった水域）の面積。
+
+### ep02_aral_after
+- `try_ndwi.py`：動画の「やってみよう」で見せた 20 行のコード。2025 年の夏の画像から、北の湖（小アラル海）の面積を出す（結果 約 3,060 km²、実行は数分）。
+
+## 動かし方
+
+```bash
+pip install pystac-client planetary-computer odc-stac rioxarray scipy numpy pandas pyproj pillow
+python ep02_aral_after/try_ndwi.py
+```
+
+データは Microsoft Planetary Computer の Landsat Collection 2 で、登録なしで使えます。
+
+## データの出典
+Landsat data courtesy of the U.S. Geological Survey（Microsoft Planetary Computer 経由）。
