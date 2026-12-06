@@ -31,3 +31,11 @@ python ep02_aral_after/try_ndwi.py
 
 ## データの出典
 Landsat data courtesy of the U.S. Geological Survey（Microsoft Planetary Computer 経由）。
+
+## ライセンス
+このリポジトリのコードと文書は、[クリエイティブ・コモンズ 表示 4.0 国際（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/deed.ja)で公開しています（全文は `LICENSE`）。
+商用を含めて、自由に使い・直し・再配布できます。その際は、次のようにクレジットを表示してください。
+
+> 出典：ヤマネコ地球観測ラボ（GLODAL, Inc.）、yamaneko-eo-lab（CC BY 4.0）https://github.com/GLODAL/yamaneko-eo-lab
+
+Landsat のデータ自体は USGS のもので、このライセンスの対象ではありません（上の「データの出典」を参照）。
