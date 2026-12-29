@@ -13,6 +13,7 @@ YouTube チャンネル「ヤマネコ地球観測ラボ」（@yamaneko-satellit
 | ep02 | アラル海のその後 | `ep02_aral_after/` |
 | ep03 | 海に生まれた52平方キロメートル｜ドバイの人工島を毎年測る | `ep03_dubai_islands/` |
 | ep04 | 火山が作った島は3.5平方キロメートル｜西之島を衛星で測る | `ep04_nishinoshima/` |
+| ep05 | 10年で3.3メートル沈んだ街｜メキシコシティを衛星レーダーで測る | `ep05_mexicocity/` |
 
 ### ep01_aral
 - `composite.py`：Landsat の夏（6〜9月）の画像を、雲量 10% 未満のシーンで重ね、画素ごとの中央値を取る（500 m、EPSG:32640）。年ごとに `data/aral_<年>.tif` を作る。
@@ -34,17 +35,29 @@ YouTube チャンネル「ヤマネコ地球観測ラボ」（@yamaneko-satellit
 - `scene_area.py`：年ごとの合成はせず、雲のない日の画像を 1 枚ずつ測る（Landsat 8/9 は 30 m、Sentinel-2 は 10 m、EPSG:32654）。雲・雲の影は品質バンドで除く。シーンごとの面積・年の中央値・画面に出した日の一覧を `data/` に書く。
 - `figures.py`：動画の画面（画像の並び、面積のグラフ、近赤外線の比べ方など）を作るスクリプト。参考として置いています。動画用の素材（立ち絵など）を前提とする部分があり、リポジトリ単体では一部が動きません。
 
+### ep05_mexicocity
+- `try_mmx1.py`：動画の「やってみよう」で見せたコード。空港の GNSS 局 MMX1 の記録に直線を当てはめ、上下の速さを出す（結果 −28.7 cm/年、登録不要、数秒）。
+- `run_all.sh`：動画の数字を最初から作り直す。NASA Earthdata の無料の登録（環境変数 `EARTHDATA_USERNAME`・`EARTHDATA_PASSWORD`）が必要。通信量は約 3〜4 GB。中身は次の順。
+  - `cmr_list.py` → `fetch.py`（`readwin.py`・`asf.py`）：OPERA DISP-S1 V1 の下降 F38246・上昇 F20688 から、範囲の窓だけを読む（60 m に平均、EPSG:32614）。
+  - `analyze.py`：西の丘を 0 にそろえ、期間をつないで、軌道ごとの視線方向の速度と時系列を作る。
+  - `static_los.py` → `decompose.py`：2 つの軌道から、上下と東西に分ける（南北は 0 と仮定）。
+  - `gnss.py`：ネバダ大学の GNSS 4 局（MMX1・MXTM・UNVA・TNGF）と比べる。
+- `s2_single.py`：冒頭に出した Sentinel-2 の画像（2017 年・2025 年、雲の少ない 1 日）を選ぶ。先に `data/` フォルダを作る。
+- 動画の値は 2016 年 7 月〜2026 年 11 月。新しい観測が公開されると、取得する回が増えて値が少し変わる。
+
 ## 動かし方
 
 ```bash
 pip install pystac-client planetary-computer odc-stac rioxarray scipy numpy pandas pyproj pillow
+pip install h5py rasterio shapely requests   # ep05
 python ep02_aral_after/try_ndwi.py
 ```
 
-データは Microsoft Planetary Computer の Landsat Collection 2 で、登録なしで使えます。
+ep01〜ep04 のデータは Microsoft Planetary Computer の Landsat Collection 2 などで、登録なしで使えます。ep05 の衛星データ（OPERA DISP-S1）は、NASA Earthdata の無料の登録が必要です。
 
 ## データの出典
 Landsat data courtesy of the U.S. Geological Survey（Microsoft Planetary Computer 経由）。
+Contains modified Copernicus Sentinel data。OPERA DISP-S1（NASA JPL、ASF DAAC）。GNSS：Nevada Geodetic Laboratory。
 
 ## ライセンス
 このリポジトリのコードと文書は、[クリエイティブ・コモンズ 表示 4.0 国際（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/deed.ja)で公開しています（全文は `LICENSE`）。
@@ -52,4 +65,4 @@ Landsat data courtesy of the U.S. Geological Survey（Microsoft Planetary Comput
 
 > 出典：ヤマネコ地球観測ラボ（GLODAL, Inc.）、yamaneko-eo-lab（CC BY 4.0）https://github.com/GLODAL/yamaneko-eo-lab
 
-Landsat のデータ自体は USGS のもので、このライセンスの対象ではありません（上の「データの出典」を参照）。
+衛星や GNSS のデータ自体は、それぞれの提供元（USGS、Copernicus、NASA、ネバダ大学など）のもので、このライセンスの対象ではありません（上の「データの出典」を参照）。
